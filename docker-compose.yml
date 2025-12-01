@@ -1,0 +1,118 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: sarf-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: sarf_user
+      POSTGRES_PASSWORD: sarf_password
+      POSTGRES_DB: sarf_db
+    # Porta padrão para o DB
+    ports:
+      - "5432:5432" 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    #Healthcheck para sinalizar que o DB está pronto
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+  ms-reputacao:
+    container_name: sarf-ms-reputacao
+    build:
+      context: ./ms-reputacao-main 
+      dockerfile: Dockerfile.prod
+    restart: on-failure
+    ports:
+      - "3001:3001" # Host: 3001 -> Contêiner: 3001
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sarf_db
+      SPRING_DATASOURCE_USERNAME: sarf_user
+      SPRING_DATASOURCE_PASSWORD: sarf_password
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    
+    #Espera ficar HEALTHY
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+        
+  ms-analise:
+    container_name: sarf-ms-analise
+    build:
+      context: ./ms-an-lise-main 
+      dockerfile: Dockerfile.prod
+    restart: on-failure
+    ports:
+      - "3003:3003" # Host: 3003 -> Contêiner: 3003
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sarf_db
+      SPRING_DATASOURCE_USERNAME: sarf_user
+      SPRING_DATASOURCE_PASSWORD: sarf_password
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      
+    #Espera ficar HEALTHY
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
+  ms-notificacao:
+    container_name: sarf-ms-notificacao
+    build:
+      context: ./ms-notifica-o-main
+      dockerfile: Dockerfile.prod
+    restart: on-failure
+    ports:
+      - "3002:3002" # Host: 3002 -> Contêiner: 3002
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/sarf_db
+      - SPRING_DATASOURCE_USERNAME=sarf_user
+      - SPRING_DATASOURCE_PASSWORD=sarf_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - ms.reputacao.url=http://ms-reputacao:3001
+      - ms.analise.url=http://ms-analise:3003
+      
+    #Espera ficar HEALTHY
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+        
+volumes:
+  postgres_data:
