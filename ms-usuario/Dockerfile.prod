@@ -1,10 +1,11 @@
-FROM openjdk:21-jdk-slim AS build
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
+COPY settings.xml /usr/share/maven/ref/
+RUN mvn dependency:go-offline -B
 COPY src ./src
-RUN apt-get update && apt-get install -y maven \
-    && mvn package -DskipTests
-FROM openjdk:21-jre-slim
+RUN mvn clean install -DskipTests
+FROM eclipse-temurin:21-jdk-alpine
 VOLUME /tmp
 ARG JAR_FILE=/app/target/ms-usuario-0.0.1-SNAPSHOT.jar 
 COPY --from=build ${JAR_FILE} app.jar

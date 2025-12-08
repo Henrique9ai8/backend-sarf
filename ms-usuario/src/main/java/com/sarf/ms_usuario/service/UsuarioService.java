@@ -38,11 +38,10 @@ public class UsuarioService {
         Usuario user = new Usuario();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
-        
+        user.setCpf(request.getCpf());
         // Criptografa a senha usando o injetado PasswordEncoder
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        
-        user.setRole(request.getRole() != null ? request.getRole() : "CLIENTE");
+        user.setRole(request.getRole() != null ? request.getRole() : "USER");
 
         usuarioRepository.save(user);
     }
@@ -57,13 +56,17 @@ public class UsuarioService {
             if (passwordEncoder.matches(request.getPassword(), user.getPassword())) {
 
                 // TOKEN MOCK: Geracao de um UUID como token JWT simulado
-                String mockToken = UUID.randomUUID().toString(); 
-                
-                return new UsuarioResponseDTO(mockToken, "Login bem-sucedido.");
+                String mockToken = UUID.randomUUID().toString();                 
+                return new UsuarioResponseDTO(
+                    mockToken,
+                    user.getUsername(),
+                    user.getRole(),
+                    user.getCpf(),
+                    "Login bem-sucedido.");
             }
         }
         
         // Falha na autenticacao
-        return new UsuarioResponseDTO(null, "Credenciais invalidas.");
+        return new UsuarioResponseDTO( "Credenciais invalidas.");
     }
 }

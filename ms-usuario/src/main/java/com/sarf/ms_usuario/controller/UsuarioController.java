@@ -49,7 +49,7 @@ public class UsuarioController {
         if (response.getToken() != null) {
             return ResponseEntity.ok(response);
         } else {
-            return new ResponseEntity<>(new UsuarioResponseDTO(null, "Credenciais inválidas"), HttpStatus.UNAUTHORIZED);
+            return new ResponseEntity<>(new UsuarioResponseDTO("Credenciais inválidas"), HttpStatus.UNAUTHORIZED);
         }
     }
 }

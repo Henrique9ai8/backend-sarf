@@ -52,8 +52,8 @@ services:
   ms-reputacao:
     container_name: sarf-ms-reputacao
     build:
-      context: ./ms-reputacao-main 
-      dockerfile: Dockerfile.prod
+      context: . 
+      dockerfile: ./ms-reputacao-main/Dockerfile.prod
     restart: on-failure
     ports:
       - "3001:3001" # Host: 3001 -> Contêiner: 3001
@@ -73,8 +73,8 @@ services:
   ms-analise:
     container_name: sarf-ms-analise
     build:
-      context: ./ms-an-lise-main 
-      dockerfile: Dockerfile.prod
+      context: .
+      dockerfile: ./ms-an-lise-main/Dockerfile.prod
     restart: on-failure
     ports:
       - "3003:3003" # Host: 3003 -> Contêiner: 3003
@@ -94,8 +94,8 @@ services:
   ms-notificacao:
     container_name: sarf-ms-notificacao
     build:
-      context: ./ms-notifica-o-main
-      dockerfile: Dockerfile.prod
+      context: .
+      dockerfile: ./ms-notifica-o-main/Dockerfile.prod
     restart: on-failure
     ports:
       - "3002:3002" # Host: 3002 -> Contêiner: 3002
@@ -113,6 +113,40 @@ services:
         condition: service_healthy
       kafka:
         condition: service_started
+
+  ms-usuario:
+    container_name: sarf-ms-usuario
+    build:
+      context: ./ms-usuario
+      dockerfile: Dockerfile.prod
+    restart: on-failure
+    ports:
+      - "3004:3004" # Host: 3004 -> Contêiner: 3004
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/sarf_db
+      - SPRING_DATASOURCE_USERNAME=sarf_user
+      - SPRING_DATASOURCE_PASSWORD=sarf_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - ms.reputacao.url=http://ms-reputacao:3001
+      - ms.analise.url=http://ms-analise:3003
+      - ms.analise.url=http://ms-notificacao:3002
+      
+    #Espera ficar HEALTHY
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
         
+  frontend-sarf:
+    container_name: sarf-frontend
+    build:
+      context: .
+      dockerfile: ./frontend-sarf/Dockerfile.prod
+    ports:
+      - "80:80"
+    depends_on:
+      - ms-usuario
 volumes:
   postgres_data:

@@ -20,7 +20,10 @@ public class Usuario {
     private String password; // Senha criptografada (BCrypt)
 
     @Column(nullable = false)
-    private String role; // Ex: ADMIN, ANALISTA, CLIENTE
+    private String role;
+
+    @Column(unique=true, nullable=false)
+    private String cpf;
 
     // Construtores
     public Usuario() {}
@@ -30,6 +33,7 @@ public class Usuario {
         this.email = email;
         this.password = password;
         this.role = role;
+        this.cpf=cpf;
     }
 
     // Getters and Setters
@@ -71,6 +75,14 @@ public class Usuario {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getCpf(){
+        return cpf;
+    }
+
+    public void setCpf(String cpf){
+        this.cpf=cpf;
     }
 }
 

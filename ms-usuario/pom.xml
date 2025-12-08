@@ -6,10 +6,8 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.2.0</version>
-        <relativePath/> <!-- lookup parent from repository -->
+        <relativePath/>
     </parent>
-    
-    <!-- Mudei de 'ms-usuario-auth' para 'ms-usuario' conforme seu pacote -->
     <groupId>com.sarf</groupId>
     <artifactId>ms-usuario</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -18,38 +16,33 @@
 
     <properties>
         <java.version>21</java.version>
-        <!-- AQUI ESTÁ A CORREÇÃO PRINCIPAL: 
-             Aponta para o pacote 'com.sarf.ms_usuario' e a classe 'MsUsuarioAuthApplication' -->
-        <start-class>com.sarf.ms_usuario.MsUsuarioAuthApplication</start-class> 
+        <start-class>com.sarf.ms_usuario.MsUsuarioApplication</start-class> 
     </properties>
 
     <dependencies>
-        <!-- 1. Spring Boot Web Starter (para Controllers REST) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
-        <!-- 2. Spring Data JPA (para persistencia com PostgreSQL) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-
-        <!-- 3. Driver PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
         </dependency>
         
-        <!-- 4. Dependencia para criptografia de senhas (BCrypt) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-core</artifactId>
         </dependency>
-        
-        <!-- 5. Spring Boot Starter para testes -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -62,6 +55,9 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.sarf.ms_usuario.MsUsuarioApplication</mainClass>
+                </configuration>
             </plugin>
         </plugins>
     </build>

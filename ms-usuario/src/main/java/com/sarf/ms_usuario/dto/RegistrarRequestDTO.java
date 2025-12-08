@@ -5,7 +5,9 @@ public class RegistrarRequestDTO {
     private String username;
     private String email;
     private String password;
-    private String role; // Permite definir a role (ADMIN, ANALISTA, etc.) no cadastro
+    private String role;
+    private String cpf;
+    private String telefone;
 
     // Getters and Setters
     public String getUsername() {
@@ -38,6 +40,22 @@ public class RegistrarRequestDTO {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getCpf(){
+        return cpf;
+    }
+
+    public void setCpf(String cpf){
+        this.cpf=cpf;
+    }
+
+    public String getTelefone(){
+        return telefone;
+    }
+
+    public void setTelefone(String cpf){
+        this.telefone=telefone;
     }
 }
 

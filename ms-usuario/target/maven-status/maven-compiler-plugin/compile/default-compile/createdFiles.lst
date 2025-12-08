@@ -1,0 +1,9 @@
+com\sarf\ms_usuario\dto\RegistrarRequestDTO.class
+com\sarf\ms_usuario\config\SecurityConfig.class
+com\sarf\ms_usuario\repository\UsuarioRepository.class
+com\sarf\ms_usuario\dto\LoginRequestDTO.class
+com\sarf\ms_usuario\MsUsuarioApplication.class
+com\sarf\ms_usuario\dto\UsuarioResponseDTO.class
+com\sarf\ms_usuario\controller\UsuarioController.class
+com\sarf\ms_usuario\model\Usuario.class
+com\sarf\ms_usuario\service\UsuarioService.class
